@@ -1,0 +1,47 @@
+{
+  "id": "3a48a37a",
+  "slug": "3a48a37a",
+  "number": "L29.8",
+  "title": {
+    "zh": "L29.8 智能体与专家的判断分歧与对齐",
+    "en": "L29.8 judgment divergence and alignment between agents and human experts"
+  },
+  "group": "better",
+  "parent": "05a74edc",
+  "depth": 1,
+  "status": {
+    "zh": "在做",
+    "en": "Exploring"
+  },
+  "status_class": "run",
+  "done": false,
+  "start": "2026-11-02 06:41",
+  "end": null,
+  "updated": "2026-12-02 09:15",
+  "conclusion": {
+    "zh": "",
+    "en": ""
+  },
+  "schema_version": "1.0.0",
+  "task": {
+    "zh": "",
+    "en": "",
+    "goal_zh": "",
+    "goal_en": ""
+  },
+  "report": {
+    "zh": "",
+    "en": ""
+  },
+  "decisions": [],
+  "reviews": [],
+  "results": [],
+  "figures": [],
+  "code": [],
+  "timeline": [],
+  "files": {
+    "self": "3a48a37a.json",
+    "claims": null,
+    "pdf": null
+  }
+}
