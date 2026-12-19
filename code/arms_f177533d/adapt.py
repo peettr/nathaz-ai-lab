@@ -1,0 +1,5 @@
+from pathlib import Path
+P=Path('../modal_c50d61e6')
+s=(P/'data100.py').read_text();s=s[:s.index('def geometry')] + s[s.index('def response'):];s=s.replace('("train",)','("train","validation")');s=s[:s.index(' def __init__')]+s[s.index(' def read'):];s=s.replace('self.root/p.name','self.root/p.name')
+a=(P/'prepare.py').read_text();a=a[a.index('def reference'):a.index('def metrics')].replace('    return np.column_stack([u,np.diff(u,axis=1,prepend=0)/height,s])',"    base=np.column_stack([u,np.diff(u,axis=1,prepend=0)/height,s])\n    if impulse:\n        kernels=[]\n        for j in range(len(nodes)):\n            L=np.zeros((len(load),len(nodes)));L[1,j]=1e5\n            v,t=reduced('WIND',G,m,nodes,beta*w[0]*w[2],beta,L,b,d['K'],d['c']*.05**(d['alpha']-1))\n            kernels.append(np.column_stack([v,np.diff(v,axis=1,prepend=0)/height,t])[1:])\n        r['kernel']=np.stack(kernels)\n    return base").replace('reference(ds,r)','reference(ds,r,impulse=False)')
+with open('adapter.py','x') as o:o.write(s+'\nfrom assemble_cb_frame import assemble\nfrom linear import reduced\n'+a)

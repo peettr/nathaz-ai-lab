@@ -1,0 +1,4 @@
+from pathlib import Path as P
+import csv,datetime,sys
+n=int(sys.argv[1]);j=sys.argv[2];d=P("approved5f62800f");l=P("../v5_滚动台账_118caba8.md");s=l.read_text();assert j not in s and j in (d/f"reg0{n}.txt").read_text();caps=[int(x["cap_B"]) for x in csv.DictReader((d/"plan.csv").open())];b=10996851073+sum(caps[1:n]);t=1118981+3600*(n-1);assert s==l.read_text() and t<1800000 and b<13000000000
+l.open("a").write(f"{datetime.datetime.now():%m-%d %H:%M} #c44519f3 eq0{n} {j} CO-1155d102 #5f62800f-{n} approved5f62800f/reg0{n}.txt gate0{n}.txt 3600s {caps[n-1]}B 含预留{t/3600:.6f}/500h {b}B 下槽eq0{n+1}，风不交。\n");print(l.read_text().splitlines()[-1])

@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""R50.1 look1 candidate; CLI is restricted to generated selftest archives."""
+import ast
+import argparse
+from hashlib import sha256
+import json
+from itertools import combinations
+from pathlib import Path, PurePosixPath
+import re
+import tarfile
+import numpy as np
+from scipy.stats import norm, t
+
+ROOT=Path(__file__).resolve().parent
+METRICS=('CLrms','CD','St','Cp_rms','tau_SL')
+PAIRS={('A1','A0'),('A3','A0'),('A2','B0'),('A4','B0'),('B0','A0'),('A2','A1'),('A4','A3'),('C2','C1')}
+SOURCE_HASH=''
+
+
+def load_plan():
+    # Reuse the exact frozen expressions/functions without executing its file-writing top level.
+    path=ROOT.parent/'plan_v1_4.py'
+    data=path.read_bytes()
+    frozen=(ROOT.parent/'criteria_v1_4_FROZEN_20261204.sha256').read_text()
+    expected=next(l.split()[0] for l in frozen.splitlines() if l.split()[-1].endswith('/plan_v1_4.py'))
+    if sha256(data).hexdigest()!=expected: raise ValueError('planning source hash mismatch')
+    tree=ast.parse(data)
+    names={'M','LOOKS','E'}
+    selected=[n for n in tree.body if (isinstance(n,ast.FunctionDef) and n.name=='welch') or (isinstance(n,ast.Assign) and len(n.targets)==1 and isinstance(n.targets[0],ast.Name) and n.targets[0].id in names)]
+    critical_expr=next(n.value for n in ast.walk(tree) if isinstance(n,ast.Assign) and ast.unparse(n)=='c = float(t.ppf(1 - a / (2 * M), nuw))')
+    env={'t':t,'norm':norm}
+    exec(compile(ast.Module(body=selected,type_ignores=[]),str(path),'exec'),env)
+    env['critical_expr']=compile(ast.Expression(critical_expr),str(path),'eval')
+    return env
+
+
+def critical(plan,nu):
+    return eval(plan['critical_expr'],plan,{'a':plan['LOOKS']['look1_T60'][0],'nuw':nu})
+
+
+def verdict(metric,d,s,c,a,b,e,unstable):
+    if unstable or not s: return '0'
+    significant=abs(d)>=c*s
+    signs=(a>0 and b>0 and d>0) or (a<0 and b<0 and d<0)
+    inside=abs(d)+c*s<=e
+    if significant and signs:
+        if abs(d)-c*s>e: return '1a'
+        if inside: return '5' if metric=='St' else '2'
+        return '1b'
+    if not significant and inside and metric!='St': return '3'
+    if significant and not signs: return '4'
+    return '5'
+
+
+def look1_label(code):
+    return code if code in ('1a','1b') else '待二读'
+
+
+def block_se(values):
+    return float(np.std(values,ddof=1)/np.sqrt(len(values))) if len(values)>=2 else None
+
+
+def slope(sds):
+    if len(sds)!=3 or any(v is None or not np.isfinite(v) or v<=0 for v in sds): return None
+    return float(np.polyfit(np.log([2.5,5,10]),np.log(sds),1)[0])
+
+
+def strict_rows(tf,member,width):
+    if member.size>200_000_000 or not member.isfile(): raise ValueError('invalid series member')
+    with tf.extractfile(member) as fp:
+        result=[]; headers=[]
+        for line in fp:
+            line=line.strip()
+            if not line: continue
+            if line.startswith(b'#'):
+                headers.append(line[1:].decode('ascii').split()); continue
+            cols=line.replace(b'(',b' ').replace(b')',b' ').split()
+            if width and len(cols)!=width: raise ValueError(f'{member.name}: expected {width} columns')
+            result.append(list(map(float,cols)))
+    a=np.asarray(result)
+    if a.ndim!=2 or len(a)<2 or not np.isfinite(a).all() or np.any(np.diff(a[:,0])<=0): raise ValueError(f'bad series {member.name}')
+    return a,headers
+
+
+def load_replica(path,expected):
+    path=Path(path).resolve(strict=True)
+    if not path.is_relative_to((ROOT/'selftest').resolve()): raise ValueError('PRODUCTION HOLD: only synthetic fixture paths permitted')
+    with path.open('rb') as fp:
+        if sha256(fp.read()).hexdigest()!=expected: raise ValueError('archive hash mismatch')
+        fp.seek(0)
+        with tarfile.open(fileobj=fp,mode='r:') as tf:
+            found={}
+            for member in tf:
+                parts=PurePosixPath(member.name).parts
+                if len(parts)!=4 or parts[0]!='postProcessing': continue
+                obj,_,name=parts[1:]
+                keys={('forceCoeffs1','coefficient.dat'):'force',('sideCpV12a','p'):'p',('shearU','U'):'u'}
+                key=keys.get((obj,name))
+                if not key: continue
+                if key in found: raise ValueError(f'ambiguous member for {key}')
+                a,headers=strict_rows(tf,member,{'force':None,'p':161,'u':601}[key])
+                if key=='force':
+                    h=[x for x in headers if x[:1]==['Time'] and {'Cd','Cl'}<=set(x)]
+                    if len(h)!=1 or len(h[0])!=a.shape[1]: raise ValueError('invalid Cd/Cl header')
+                    a=a[:,[0,h[0].index('Cl'),h[0].index('Cd')]]
+                found[key]=a
+    if set(found)!={'force','p','u'}: raise ValueError('missing required series')
+    return found
+
+
+def slice_rows(a,lo,hi):
+    ia,ib=np.searchsorted(a[:,0],[lo,hi]); v=a[ia:ib]
+    if len(v)<2: raise ValueError('insufficient series coverage')
+    return v
+
+
+def intervals(a):
+    t0,te=a[0,0],a[-1,0]
+    x=np.arange(t0,te+1e-10,.01); y=np.interp(x,a[:,0],a[:,1]); y-=y.mean()
+    f=np.fft.rfftfreq(len(x),.01); hann=np.abs(np.fft.rfft(y*np.hanning(len(y)))); pk=int(np.argmax(hann[1:])+1)
+    if hann[pk]<=0: return np.array([])
+    spec=np.fft.rfft(y); spec[f>2*f[pk]]=0
+    y=np.fft.irfft(spec,n=len(x)); i=np.flatnonzero((y[:-1]<=0)&(y[1:]>0)); crossings=x[i]-.01*y[i]/(y[i+1]-y[i]); return np.diff(crossings)
+
+
+def moments(a):
+    return a.mean(axis=0), (a*a).mean(axis=0)
+
+
+def metrics(reps,lo,hi):
+    # Candidate only: equal sample weights; accumulate sufficient statistics, never concatenate time series.
+    force=[]; pressure=[]; vel=[]; st=[]
+    for rep in reps:
+        f,p,u=(slice_rows(rep[k],lo,hi) for k in ('force','p','u'))
+        force.append((len(f),*moments(f[:,1:])))
+        pressure.append((len(p),*moments(p[:,1:])))
+        uv=u[:,1:].reshape(-1,200,3); v=uv[:,:,0]; w=uv[:,:,1]
+        vel.append((len(u),np.stack((v.mean(0),w.mean(0),(v*w).mean(0)))))
+        st.append(intervals(f))
+    def pooled(rows,i): return sum(n*rest[i] for n,*rest in rows)/sum(row[0] for row in rows)
+    fmean=pooled(force,0); frms=np.sqrt(max(0.,pooled(force,1)[0]-fmean[0]**2))
+    cp=np.sqrt(np.maximum(0,pooled(pressure,1)-pooled(pressure,0)**2)).mean()*2 # magUInf=1
+    um,vm,uvm=pooled(vel,0); cov=(uvm-um*vm).reshape(2,2,2,25).mean(axis=2)
+    shear=(cov*np.array([-1,1])[None,:,None]).max(axis=2).mean()
+    n=sum(map(len,st)); return dict(zip(METRICS,map(lambda x: None if x is None else float(x),(frms,fmean[1],n/sum(map(np.sum,st)) if n else None,cp,shear))))
+
+
+def independence(reps,start,nc,f):
+    # Candidate only: common relative 0.04 grid; overlap-specific Pearson correlation at integer lags.
+    x=np.arange(start+.04,start+nc/f-.04,.04)
+    sig=[np.interp(x,rep['force'][:,0],rep['force'][:,1]) for rep in reps]
+    window=int(np.floor(1/f/.04)); pairs=[]
+    for (i,a),(j,b) in combinations(enumerate(sig,1),2):
+        vals=[]
+        for lag in range(window+1):
+            for u,v in ((a,b),(b,a)):
+                u=u[:len(a)-lag]; v=v[lag:]; u=u-u.mean(); v=v-v.mean()
+                denom=np.linalg.norm(u)*np.linalg.norm(v)
+                if denom: vals.append(abs(float((u@v)/denom)))
+        pairs.append({'replicas':[i,j],'rho_max':max(vals) if vals else None})
+    top=max((p['rho_max'] for p in pairs if p['rho_max'] is not None),default=None)
+    threshold=float(2/np.sqrt(nc)); return {'rho_max':top,'threshold':float(threshold),'pairs':pairs,'fallback_r1':top is not None and top>threshold,'undefined':any(p['rho_max'] is None for p in pairs)}
+
+
+def arm(name,cfg):
+    st=float(cfg['st_ref']); start=float(cfg['start']); nc=20 if name in ('A0','B0') else 30
+    if not np.isfinite(st) or st<=0 or not np.isfinite(start): raise ValueError('invalid time config')
+    entries=sorted(cfg['replicas'],key=lambda x:x['r'])
+    if [r['r'] for r in entries]!=list(range(1,60//nc+1)): raise ValueError('missing or duplicate replica')
+    reps=[load_replica(r['path'],r['sha256']) for r in entries]; end=start+nc/st
+    for rep in reps:
+        for k,v in rep.items():
+            if v[0,0]>start+.041 or v[-1,0]<end-.041: raise ValueError(f'window not covered: {k}')
+    diag=independence(reps,start,nc,st)
+    if diag['fallback_r1']: reps=reps[:1]
+    mid=(start+end)/2
+    windows=[metrics(reps,lo,hi) for lo,hi in ((start,end),(start,mid),(mid,end))]
+    blocks={}
+    for size in (2.5,5,10):
+        blocks[size]=[metrics([rep],start+i*size/st,start+(i+1)*size/st) for rep in reps for i in range(int(nc//size))]
+    out={}
+    for m in METRICS:
+        bm=[[row[m] for row in blocks[size]] for size in (2.5,5,10)]
+        sd=[float(np.std(v,ddof=1)) if len(v)>=2 and None not in v else None for v in bm]; sl=slope(sd)
+        out[m]={'values':[w[m] for w in windows],'s':block_se(bm[1]) if None not in bm[1] else None,'k':len(bm[1]),'slope':sl,'block_sd':sd,'unstable':diag['undefined'] or sl is None or sl>=0 or (diag['fallback_r1'] and len(bm[1])<3)}
+    return out,diag
+
+
+def compare(manifest):
+    if manifest.get('kind')!='synthetic-fixture': raise ValueError('PRODUCTION HOLD: read AMBIGUITIES.md before opening any real archive')
+    run,ref=pair=(manifest['run'],manifest['ref'])
+    if pair not in PAIRS: raise ValueError('unregistered comparison direction')
+    a,arho=arm(run,manifest['arms'][run]); b,brho=arm(ref,manifest['arms'][ref]); plan=load_plan()
+    rows={}
+    for m in METRICS:
+        aa,bb=a[m],b[m]; ds=[x-y if x is not None and y is not None else None for x,y in zip(aa['values'],bb['values'])]; d,front,back=ds
+        s1,s2=aa['s'],bb['s']; factor=1.8 if m=='St' else 1.; tau_ref=bb['values'][0] if m=='tau_SL' else None
+        e=(.1*tau_ref if tau_ref is not None else None) if m=='tau_SL' else .05 if m=='Cp_rms' else plan['E'][m]
+        sigma,nu,c=None,None,None
+        if s1 is not None and s2 is not None:
+            if m=='tau_SL': s2*=1.1
+            if s1 or s2:
+                sigma,nu=plan['welch'](factor*s1,aa['k'],factor*s2,bb['k']); c=critical(plan,nu)
+            else: sigma=0.
+        unstable=aa['unstable'] or bb['unstable'] or any(x is None for x in ds) or e is None or (m=='tau_SL' and e<0)
+        code=verdict(m,d,sigma,c,front,back,e,unstable)
+        rows[m]={'run':aa['values'][0],'ref':bb['values'][0],'D':d,'D_front':front,'D_back':back,'sigma_D':sigma,'nu':nu,'c':c,'E':e,'k':[aa['k'],bb['k']],'slopes':[aa['slope'],bb['slope']],'block_sd':[aa['block_sd'],bb['block_sd']],'raw_code':code,'look1':look1_label(code)}
+    return {'kind':manifest['kind'],'comparison':run+'-'+ref,'independence':{run:arho,ref:brho},'metrics':rows}
+
+
+def main():
+    cli=argparse.ArgumentParser(description=__doc__); cli.add_argument('manifest',type=Path); cli.add_argument('output',type=Path); args=cli.parse_args()
+    report=compare(json.loads(args.manifest.read_text()))
+    p=args.output.resolve(); pjson,pmd=p.with_suffix('.json'),p.with_suffix('.md')
+    if not p.is_relative_to((ROOT/'selftest').resolve()) or pjson.exists() or pmd.exists(): raise ValueError('new synthetic output path required')
+    with pjson.open('x') as fp: json.dump(report,fp,ensure_ascii=False,indent=2,allow_nan=False)
+    def fmt(x): return '—' if x is None else f'{x:.7g}' if isinstance(x,float) else str(x)
+    with pmd.open('x') as fp:
+        print(f"# {report['comparison']}（仅合成数据）\n",file=fp)
+        for n,x in report['independence'].items(): print(f"{n}: ρmax={fmt(x['rho_max'])}；阈值={fmt(x['threshold'])}；退回 r1={x['fallback_r1']}  ",file=fp)
+        print('\n|项|D|σ_D|ν|c|前半|后半|斜率(运行/参照)|原判词|一读|\n|---|---|---|---|---|---|---|---|---|---|',file=fp)
+        for n,x in report['metrics'].items(): print('|'+ '|'.join([n]+[fmt(x[k]) for k in ('D','sigma_D','nu','c','D_front','D_back')]+[' / '.join(map(fmt,x['slopes'])),x['raw_code'],x['look1']])+'|',file=fp)
+        print('\n峰值及标准差的块均值标准误代表性未验证；St 的 ×1.8 尚未在 W2 验证。',file=fp)
+
+if __name__=='__main__': main()

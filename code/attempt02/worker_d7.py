@@ -1,0 +1,60 @@
+"""D7 staging, budget and durable output wrapper."""
+import hashlib, json, os, pathlib, signal, subprocess, sys, time, traceback
+R=pathlib.Path('/content/l2631_d7'); os.chdir(R)
+pairs=[('A0',s) for s in (97,101,127)]; deadline=float(sys.argv[1])+17.7*3600
+O=R/'out'; O.mkdir(exist_ok=False)
+conf=pathlib.Path('/root/.config/rclone/rclone.conf'); link=R/'rclone.conf'
+spec=json.loads((R/'d7_config.json').read_text()); remote='gdrive:colab_cache/L26.31/d7_d64625fb/attempt02/final'
+status={'pairs':pairs,'start_epoch_seconds':time.time(),'runs':[]}
+def validate_roster(spec):
+    assert spec['arm']=='A0' and spec['seeds']==[97,101,127], 'frozen arm/seed roster mismatch'
+    assert spec['swa_epochs']==list(range(31,41)) and spec['cu_cap']==25, 'frozen window or cap mismatch'
+def digest(p):
+    with p.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
+def run(*args,**kw):
+    print('STEP',args[0],time.time(),flush=True)
+    remaining=deadline-time.time()
+    if remaining<=30: raise TimeoutError('session budget exhausted')
+    p=subprocess.Popen(list(map(str,args)),start_new_session=True,**kw)
+    try: rc=p.wait(timeout=remaining-20)
+    except BaseException:
+        try: os.killpg(p.pid,signal.SIGKILL)
+        except ProcessLookupError: pass
+        p.wait(); raise
+    if rc: raise subprocess.CalledProcessError(rc,args)
+try:
+    validate_roster(spec)
+    assert all(digest(R/k)==v for k,v in spec['staged_sha256'].items())
+    status['gpu']=subprocess.check_output(['nvidia-smi','--query-gpu=name','--format=csv,noheader'],text=True).strip()
+    assert status['gpu']=='Tesla T4',status['gpu']
+    link.symlink_to(conf)
+    os.environ['RCLONE_CONFIG']=str(conf)
+    run('bash','-c','set -euo pipefail; V=v1.75.2; F=rclone-$V-linux-amd64.zip; curl -fsSLO https://downloads.rclone.org/$V/$F; curl -fsSL https://downloads.rclone.org/$V/SHA256SUMS | grep " $F$" | sha256sum -c -; unzip -oq "$F"; install -m 755 rclone-$V-linux-amd64/rclone /usr/local/bin/rclone')
+    run(sys.executable,'-m','pip','install','--disable-pip-version-check','--quiet','netCDF4')
+    run(sys.executable,'-u','stage_weatherbench.py')
+    assert json.loads(pathlib.Path('/content/l2631/weatherbench/stage_manifest.json').read_text())==json.loads((R/'stage_manifest_reference.json').read_text())
+    for arm,seed in pairs:
+        prefix=f'{arm.lower()}_seed{seed}'; out=O/prefix; out.mkdir()
+        # Unique seed directory and Drive paths; stop on an existing artifact rather than replay.
+        existing=subprocess.run(['rclone','lsf',remote,'--files-only','--include',prefix+'_*'],capture_output=True,text=True,timeout=30)
+        if existing.returncode not in (0,3) or existing.stdout.strip(): raise RuntimeError(f'cannot establish unique Drive key {prefix}: {existing.returncode}')
+        log=O/(prefix+'.log')
+        start=time.time()
+        with log.open('xb') as stream:
+            cmd=[sys.executable,'-u','train_a0_swa.py','--out',out,'--seeds',seed]
+            run('bash','-o','pipefail','-c','log=$1; shift; "$@" 2>&1 | tee "$log"','d7',log,*cmd)
+        metric=out/(prefix+'_metrics.json'); progress=out/(prefix+'_progress.json')
+        a=json.loads(metric.read_text()); b=json.loads(progress.read_text()); assert a['seed']==b['seed']==seed and b['epoch']==b['selected_epoch']==40 and set(a['counts'].values())=={2894}
+        for f in (metric, progress, log, out/(prefix+'_last.pt')):
+            run('rclone','copyto',f,remote+'/'+f.name,'--immutable','--transfers','1','--tpslimit','5')
+            remote_md5=subprocess.check_output(['rclone','md5sum',remote+'/'+f.name],text=True,timeout=30).split()[0]
+            with f.open('rb') as src: assert remote_md5==hashlib.file_digest(src,'md5').hexdigest(), f
+        report={'arm':arm,'seed':seed,'gpu':status['gpu'],'wall_seconds':time.time()-start,'sha256':{f.name:digest(f) for f in (metric,progress,log,out/(prefix+'_last.pt'))}}
+        (O/(prefix+'_verified.json')).write_text(json.dumps(report,indent=2)); status['runs'].append(report)
+    status.update(exit_code=0,state='complete')
+except BaseException:
+    traceback.print_exc(); status.update(exit_code=1,state='failed')
+finally:
+    link.unlink(missing_ok=True); conf.unlink(missing_ok=True)
+    status['end_epoch_seconds']=time.time(); (R/'worker.finished.json').write_text(json.dumps(status,indent=2))
+sys.exit(status['exit_code'])

@@ -1,0 +1,857 @@
+{
+  "id": "msy-20180611",
+  "code": "R16.1e",
+  "title": {
+    "en": "MSY 2018-06-11 observed wind replay",
+    "zh": "MSY 2018-06-11 观测风场回放"
+  },
+  "views": {
+    "overview": {
+      "view": "overview"
+    },
+    "top": {
+      "view": "top"
+    },
+    "probe": {
+      "view": "probe",
+      "name": {
+        "en": "KMSY station",
+        "zh": "KMSY 测站"
+      }
+    },
+    "extra": [
+      {
+        "id": "peak",
+        "view": "peak",
+        "time": "2018-06-11T17:37:00Z",
+        "name": {
+          "en": "Peak gust time",
+          "zh": "峰值时刻"
+        }
+      }
+    ]
+  },
+  "labels": {
+    "source": {
+      "en": "KMSY ASOS via Iowa Environmental Mesonet (IEM; public-domain materials); KLIX NEXRAD Level II via NOAA NCEI (free digital data); TMSY TDWR Level III via NOAA NCEI (free digital data); Natural Earth boundaries and coastline (public domain). Source links and qualifications in the scene provenance panel.",
+      "zh": "KMSY ASOS 经 Iowa Environmental Mesonet（IEM，页面材料公有领域）；KLIX NEXRAD Level II、TMSY TDWR Level III 经 NOAA NCEI（数字资料免费）；Natural Earth 边界与海岸线（公有领域）。来源链接及限定见场景来源栏。"
+    },
+    "time": {
+      "en": "Replay: 2018-06-11 event time (UTC), not real time.",
+      "zh": "回放：2018-06-11 事件时间（UTC），非实时。"
+    },
+    "use": {
+      "en": "Exploratory research display, not peer reviewed; not for operations, navigation, or warnings.",
+      "zh": "探索性科研展示，未经同行评审，不作运行、导航或预警依据。"
+    }
+  },
+  "layers": [
+    {
+      "id": "kmsy_asos",
+      "name": {
+        "en": "KMSY 1-min wind",
+        "zh": "KMSY 一分钟风"
+      },
+      "source": "Iowa Environmental Mesonet (IEM), KMSY ASOS 1-min; https://mesonet.agron.iastate.edu/cgi-bin/request/asos1min.py",
+      "license": "https://mesonet.agron.iastate.edu/disclaimer.php — IEM website materials public domain; source records as-is.",
+      "processing": "1-min station series and vectors embedded in catalog.js; display arrow points toward, meteorological wind direction is from.",
+      "crs": "WGS84 longitude/latitude degrees; radar display height in metres, geometric MSL proxy from radar elevation and beam geometry, not locally verified AGL. KMSY anemometer height unknown.",
+      "components": "Mean wind (nominal 2 min) and gust (NCEI nominal 5 s, station-specific interval unverified) in m/s; direction FROM true north clockwise degrees, arrow TOWARD (from+180); 2018 sensor height unverified.",
+      "time": "UTC observation timestamps; one-minute playback slider. Source gaps remain missing, not calm; distinct product/time/elevation keys retained, duplicate keys collapsed to one tile (no averaging). Current slider minute; no interpolation and no overlap blending.",
+      "files": [
+        {
+          "path": "catalog.js",
+          "sha256": "e56d0a115b52fbd829bf4ceda53c42753edb0a1b5353228b22b1e59fb98e0f05"
+        }
+      ]
+    },
+    {
+      "id": "klix_dbz",
+      "name": {
+        "en": "KLIX reflectivity",
+        "zh": "KLIX 反射率"
+      },
+      "source": "NOAA NCEI NEXRAD Level II KLIX; source volume URLs and hashes in local catalog.js; https://www.ncei.noaa.gov/products/radar/next-generation-weather-radar",
+      "license": "https://www.ncei.noaa.gov/products/radar/next-generation-weather-radar — free digital access; does not independently grant third-party rights.",
+      "processing": "Sampled point cloud near KMSY approximately 1:4; selected 0.5/0.9/1.3 degree elevations; ≥35 dBZ centroid is a visual cue, not storm centre.",
+      "crs": "WGS84 longitude/latitude degrees; radar display height in metres, geometric MSL proxy from radar elevation and beam geometry, not locally verified AGL. KMSY anemometer height unknown.",
+      "components": "Reflectivity dBZ (not wind), sampled polar gates positioned in WGS84 with geometric height MSL proxy.",
+      "time": "UTC observation timestamps; one-minute playback slider. Source gaps remain missing, not calm; distinct product/time/elevation keys retained, duplicate keys collapsed to one tile (no averaging). Latest KLIX volume not later than slider, by selected elevation; equal timestamps distinguished by field and elevation; no blend.",
+      "files": [
+        {
+          "path": "catalog.js",
+          "sha256": "e56d0a115b52fbd829bf4ceda53c42753edb0a1b5353228b22b1e59fb98e0f05"
+        },
+        {
+          "path": "echo_hint.js",
+          "sha256": "dfe94c2127a9bd6740fac214530b2839b39f058ba0d5cae17c76425bfe45c37e"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T16:52:32+00:00_e0.5_dbz.json.gz.js",
+          "sha256": "41cdd9d3e6ebd336e0451cf4573a6262fa17ece5a38dcdb904974636b5cbfbb6"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T16:52:32+00:00_e0.9_dbz.json.gz.js",
+          "sha256": "5250ead62aac4c85a90ff89235ee03a5d7214e61f63da72116710745ada061d0"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T16:52:32+00:00_e1.3_dbz.json.gz.js",
+          "sha256": "8ba81476db6bc9bb62d1788d080ceb749e8bd4278404d39d65f51395cf35383f"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T16:58:15+00:00_e0.5_dbz.json.gz.js",
+          "sha256": "9bf7d6631ce1d12c521664248ed979764189b1e0008c571f3ca292ff2ede29eb"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T16:58:15+00:00_e0.9_dbz.json.gz.js",
+          "sha256": "c5df960347c5e8c11d07b31112013c2233b61d43acd741377b73f8260a187c13"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T16:58:15+00:00_e1.3_dbz.json.gz.js",
+          "sha256": "8d3253f4ed3ca716a94ac64f6af6a370a9bcda11f342e2300943520e2ffd3436"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:04:27+00:00_e0.5_dbz.json.gz.js",
+          "sha256": "d776d68f5f520137767c5ae0828221cfc9ce05050ee3d96ffd7f7c84c88e487f"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:04:27+00:00_e0.9_dbz.json.gz.js",
+          "sha256": "287b995d7c7305777c9704d70e99b87ca63549132056235f967af3e1c72feff6"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:04:27+00:00_e1.3_dbz.json.gz.js",
+          "sha256": "e37de195e50113f22b0168cc9fb98f2312b91974d519c6aa04a74da5265dffc9"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:10:08+00:00_e0.5_dbz.json.gz.js",
+          "sha256": "5e4cd25f63b54625c2e08f19cd33662003fe363f846c0e715c95f2e7bc08e0d6"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:10:08+00:00_e0.9_dbz.json.gz.js",
+          "sha256": "cd98c6f9d37fbec7aa43fdc612e3de4036ea221674c5445c762ecfec3761fe60"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:10:08+00:00_e1.3_dbz.json.gz.js",
+          "sha256": "404707ebebc254011f19d850d0cbe00791b9644ef55a17063ac14ac5c8d8160a"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:16:16+00:00_e0.5_dbz.json.gz.js",
+          "sha256": "7d53e87aeee9ac30c247dde267004cfed4020a9f388f9bcc5bc0bb21082460e8"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:16:16+00:00_e0.9_dbz.json.gz.js",
+          "sha256": "b58f500b3e2383bb7b1ebcf97dd53ec17f700347054fb96d97aa1f876ae3b62f"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:16:16+00:00_e1.3_dbz.json.gz.js",
+          "sha256": "5f74977ab32e233a33297a4421a82450cc4bd0f72c4255d1c96b9adbad066575"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:22:40+00:00_e0.5_dbz.json.gz.js",
+          "sha256": "7b226d8381b5ae75df721c902a02b773d138deb1e51f0a4b52ed1cdcd8dee375"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:22:40+00:00_e0.9_dbz.json.gz.js",
+          "sha256": "83cc016ccbc529b4adc5ef8aacabcb5b68ac5cab6461541ed5093c4752fbe836"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:22:40+00:00_e1.3_dbz.json.gz.js",
+          "sha256": "1bf6ec9b875e8f2eff9d067bf332dd07ebac6073ff1527febc32cc398bf9e82e"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:29:13+00:00_e0.5_dbz.json.gz.js",
+          "sha256": "37a986f29f15f9455377db115a5803611f073f8c2e90db4ceb849763a9f0bb7c"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:29:13+00:00_e0.9_dbz.json.gz.js",
+          "sha256": "31a941cf5b8fd8e6e5298cb0728db1c6d5c1fd314f0f5f62f4559cd6e42a002c"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:29:13+00:00_e1.3_dbz.json.gz.js",
+          "sha256": "83f0531d0c37d6a06d1b4034e4527a42b2e41be61f15fcbcc0b703af33197d71"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:35:57+00:00_e0.5_dbz.json.gz.js",
+          "sha256": "803c76da6234b59931f9265921dbc5df10c307478323ffea6901a2875f6fa3e3"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:35:57+00:00_e0.9_dbz.json.gz.js",
+          "sha256": "747b58fba317bb8f4ffccd46b5093c93dc33b590fbf0e360b5495845726424b3"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:35:57+00:00_e1.3_dbz.json.gz.js",
+          "sha256": "aee705f70826896d57273cbfca4ad7f0c0b712ba1a36df6fbfb83c1278a5b2aa"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:42:24+00:00_e0.5_dbz.json.gz.js",
+          "sha256": "287b49b5db526a492dce9149e8a1c17cd89297ff54122fa584702f2d00308d68"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:42:24+00:00_e0.9_dbz.json.gz.js",
+          "sha256": "073728fb18f203e039fff60308e3dbbf4bed16d9bf876cf0f09feaf139c4af9a"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:42:24+00:00_e1.3_dbz.json.gz.js",
+          "sha256": "f23e14d641f3b3e3a2779840ac656f4cb12c90a1e87bee9536e90d28749f294d"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:49:09+00:00_e0.5_dbz.json.gz.js",
+          "sha256": "c78e5ee2738a067c17c3e3bbb589973c4ea5d9bd0356ced0059838d1ad85b33d"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:49:09+00:00_e0.9_dbz.json.gz.js",
+          "sha256": "30046c6f17553c1d94b092d382dd399bd69d196c966e7eec7b95546bdc74af91"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:49:09+00:00_e1.3_dbz.json.gz.js",
+          "sha256": "ec05c1b1778f905bb96ece036aba44a38c5381472a7d34c346c3cd4b49148ddc"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:56:00+00:00_e0.5_dbz.json.gz.js",
+          "sha256": "78286c032acf66da9bd4ef5b406a60454df00fe5206afce7e5c0512dd8effca8"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:56:00+00:00_e0.9_dbz.json.gz.js",
+          "sha256": "27e1a5885af0ea7695fef605552a4e0e037415f615f3741cc2e3899b58db53fd"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:56:00+00:00_e1.3_dbz.json.gz.js",
+          "sha256": "7ef89f488eb79a1d5adb62eaa852cc7254d16c5cccc52c0be0a7b6ddc49c6777"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:02:28+00:00_e0.5_dbz.json.gz.js",
+          "sha256": "59e2f8a95d4cbf361d163cfc502db6f467f5bf1613156e8d1db606ea21ab16f0"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:02:28+00:00_e0.9_dbz.json.gz.js",
+          "sha256": "9081d2cfbbb60f28cb96231a343b4dca3db2484387a033c839073a715cfbafb1"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:02:28+00:00_e1.3_dbz.json.gz.js",
+          "sha256": "2325dd4f5c62e7b7da1fc961f2f6c70e05202fd0b758ac28eb0386121eded142"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:09:11+00:00_e0.5_dbz.json.gz.js",
+          "sha256": "0662841f136667dbc923b7aa149b5a7b483da08172ab9ec7c79dd695c21b061e"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:09:11+00:00_e0.9_dbz.json.gz.js",
+          "sha256": "b2f919b232a079cf5fb26829c5d025e6c703efe88c8eb881a10c40b590880364"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:09:11+00:00_e1.3_dbz.json.gz.js",
+          "sha256": "84ee50b86d66e1e80a97d2583ff786c33c1c4f6fa3bfd7ddc0ba169b25edbe44"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:16:07+00:00_e0.5_dbz.json.gz.js",
+          "sha256": "51b5b7d8e275f995aac9784abbf78eb2146a0d2d5a68ea1b975ba28c30b08b55"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:16:07+00:00_e0.9_dbz.json.gz.js",
+          "sha256": "b06bd959c85fbff6620ed3da36052c31c1e0e79c41124a056744933944804272"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:16:07+00:00_e1.3_dbz.json.gz.js",
+          "sha256": "f62077436fbe358843909fff49078cdc8942ea9bce60a158f8d25f44679a3fd0"
+        }
+      ]
+    },
+    {
+      "id": "klix_vr",
+      "name": {
+        "en": "KLIX radial velocity",
+        "zh": "KLIX 径向速度"
+      },
+      "source": "NOAA NCEI NEXRAD Level II KLIX; source volume URLs and hashes in local catalog.js; https://www.ncei.noaa.gov/products/radar/next-generation-weather-radar",
+      "license": "https://www.ncei.noaa.gov/products/radar/next-generation-weather-radar — free digital access; redistribution terms not inferred from access.",
+      "processing": "Sampled point cloud, selected 0.5/0.9/1.3 degree elevations; velocity shown without dealiasing.",
+      "crs": "WGS84 longitude/latitude degrees; radar display height in metres, geometric MSL proxy from radar elevation and beam geometry, not locally verified AGL. KMSY anemometer height unknown.",
+      "components": "Radial component m/s, positive AWAY from KLIX, negative TOWARD; not horizontal wind speed.",
+      "time": "UTC observation timestamps; one-minute playback slider. Source gaps remain missing, not calm; distinct product/time/elevation keys retained, duplicate keys collapsed to one tile (no averaging). Latest KLIX volume not later than slider; equal timestamps distinguished by field/elevation; no blend.",
+      "files": [
+        {
+          "path": "catalog.js",
+          "sha256": "e56d0a115b52fbd829bf4ceda53c42753edb0a1b5353228b22b1e59fb98e0f05"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T16:52:32+00:00_e0.5_vr.json.gz.js",
+          "sha256": "10d029c8a94e34f213219c64f9b048924489d02acd9d45b2caf4b641bdd7d382"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T16:52:32+00:00_e0.9_vr.json.gz.js",
+          "sha256": "bf093f29fecfae7a395d94ed4bccc912e14be3384e2dfb7f3ca5dab81d80d6ee"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T16:52:32+00:00_e1.3_vr.json.gz.js",
+          "sha256": "0c232c4b417c5b93b9b744fff31f253e877a183eb46aae6b8e23f7b564a9da93"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T16:58:15+00:00_e0.5_vr.json.gz.js",
+          "sha256": "fb795ac53f4db197ecf21162ce98a7b5e56aae461aef55b7645e45f8b46aef6a"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T16:58:15+00:00_e0.9_vr.json.gz.js",
+          "sha256": "f066358c7bcafe4835931e8c2ac8f296981f1a432b1551f0233d1505d353070b"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T16:58:15+00:00_e1.3_vr.json.gz.js",
+          "sha256": "c50162cbd7196878403e935bafa7dd9af53d3de29a764d160ced2c1cf85cb73a"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:04:27+00:00_e0.5_vr.json.gz.js",
+          "sha256": "bd1656a6ba723feff572b05851e04f62fc7d9fda8b4da8fd0b2116d2e007dd17"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:04:27+00:00_e0.9_vr.json.gz.js",
+          "sha256": "20b6cc297ec93f1f3156d8f915c6cf7adc816c41b2a89b3321b2e074eea521c9"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:04:27+00:00_e1.3_vr.json.gz.js",
+          "sha256": "5f38e7058486cbea7c2235d2047c0b9f49d81098a515a16bcb0b201642d45659"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:10:08+00:00_e0.5_vr.json.gz.js",
+          "sha256": "63bf324ae2157bac263d677d2caca04061cdca86d7799d4821bc917a3424e0e5"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:10:08+00:00_e0.9_vr.json.gz.js",
+          "sha256": "274d634f4c6bd23b4be041e0d326a9da5e341073c01c041b18543cc543c49459"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:10:08+00:00_e1.3_vr.json.gz.js",
+          "sha256": "336bfda6a5d6dee4d6b35ebeb22648b8139e7ce4d2be599d462a6d8f1ce65889"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:16:16+00:00_e0.5_vr.json.gz.js",
+          "sha256": "e5c35e735bfd15f23278834a0639e10a3b214493ec3b83da5499ab3af18e5fcc"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:16:16+00:00_e0.9_vr.json.gz.js",
+          "sha256": "efda0b5b2fa5038b6782267a87a75c0f9a2d27f38ce3511f453fde5d14c6ae4d"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:16:16+00:00_e1.3_vr.json.gz.js",
+          "sha256": "864210d2754ab1ad4934c3156ba0151dabee384e87046a814854839ac0c36ca3"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:22:40+00:00_e0.5_vr.json.gz.js",
+          "sha256": "e4a4e91622f24b95bcc2d68f38d9bd1b3cb03ceea1aefd12b024a680a685b22d"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:22:40+00:00_e0.9_vr.json.gz.js",
+          "sha256": "30c8a573b6ac1b410489393c93b20d99a2461d4a5bbd07ad643e53aba4bbd5bb"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:22:40+00:00_e1.3_vr.json.gz.js",
+          "sha256": "b0276988b662a13f3b51aa6d93fe6a453e79f8fec427d5f612e3fd19e00eac9d"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:29:13+00:00_e0.5_vr.json.gz.js",
+          "sha256": "b9691cf93496a400bfd57867092ca4000f9609a56ce5cf877132294ea8b8c3d1"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:29:13+00:00_e0.9_vr.json.gz.js",
+          "sha256": "03e804214d3659ae99439f4d624461f64d4e4cef85067eebe773384792c14057"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:29:13+00:00_e1.3_vr.json.gz.js",
+          "sha256": "db6fe5485abe13cbab4dde29b948df57fa5e408fd34f78b280824b5ee4fa6ca7"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:35:57+00:00_e0.5_vr.json.gz.js",
+          "sha256": "9076dee8e8e9976c9f994332338a47383e5bcbe4f7134555000e59c43800be1e"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:35:57+00:00_e0.9_vr.json.gz.js",
+          "sha256": "2e605a10be27da3888ac7ea92c1e79f1fb74e6fb103f6cdaffb975abebeb5a0f"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:35:57+00:00_e1.3_vr.json.gz.js",
+          "sha256": "2a9002686c7fdcff8f80d2323e89ce200d167f8f966d482bad166531e7915b46"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:42:24+00:00_e0.5_vr.json.gz.js",
+          "sha256": "e3f4b94f257b944e23249cd247082d77415e0f6faf38642ba6a13f023fff19fc"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:42:24+00:00_e0.9_vr.json.gz.js",
+          "sha256": "02da90531cf6ec12f993198051d2f068ae7483c18ce0ab41191f583ac71c1cf9"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:42:24+00:00_e1.3_vr.json.gz.js",
+          "sha256": "212decae4bc7a3f3e89989ddcfae8cd92e22a8bb77ea1cc1d8919489c9baa442"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:49:09+00:00_e0.5_vr.json.gz.js",
+          "sha256": "da5f56fb34c03908891fec3b65bd9de2350d9d598415e70a23e5b0d353844105"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:49:09+00:00_e0.9_vr.json.gz.js",
+          "sha256": "8d4d7590be73f5ba1c4cc3300cde540676f62c1b6654894a3058be15633293f7"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:49:09+00:00_e1.3_vr.json.gz.js",
+          "sha256": "563c45e432a1086f30e05b07e6ac1a7cb6f3715ce4d692db8327045207cc7116"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:56:00+00:00_e0.5_vr.json.gz.js",
+          "sha256": "7e589000453e24610fc547a8a201232f6eac70ff3c558fcca493ebc6dc0c7c42"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:56:00+00:00_e0.9_vr.json.gz.js",
+          "sha256": "59d20737dc6031c9fdc1cc91245d1525c4fa638b37fe7af9021156e27b4120bd"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T17:56:00+00:00_e1.3_vr.json.gz.js",
+          "sha256": "2d3c1f3e0f7b3cb6a80faa9f99badfe8117bac90a09352c09486ff6592bab7a8"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:02:28+00:00_e0.5_vr.json.gz.js",
+          "sha256": "1fa369aba8b072a382d6f497fb7abf39016eb8d65a826888b137beb49a5007d3"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:02:28+00:00_e0.9_vr.json.gz.js",
+          "sha256": "c139c8d85ef94807e9219ecad66361e6cbdaadceceb64417ed4956618df07b7a"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:02:28+00:00_e1.3_vr.json.gz.js",
+          "sha256": "cfbcf4fcf9faf7bb7280a49075b849a37a172846ed3b009893e58b9dbdf52628"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:09:11+00:00_e0.5_vr.json.gz.js",
+          "sha256": "b8016b4d4b3f8f7055eca87b036bd7b74fc92fb4ae2c0fa84fb56a62160a3442"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:09:11+00:00_e0.9_vr.json.gz.js",
+          "sha256": "1fe0e8e87f40189e2d1790284386a24fb7eda320db7b5d2bc79e01522dc32faf"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:09:11+00:00_e1.3_vr.json.gz.js",
+          "sha256": "dfc72c0bcb7bb290ff09cd60db7580b90929eeb66bfedae84ad144db1e927fa8"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:16:07+00:00_e0.5_vr.json.gz.js",
+          "sha256": "01cd35edbc9289bae7829781540bf601e8a1c2efa33c90fb28c69c7be03f7d74"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:16:07+00:00_e0.9_vr.json.gz.js",
+          "sha256": "3c1ec700a53e687c326a71e59229154aca16bce06f6d58852225a8c9b39d7b53"
+        },
+        {
+          "path": "tiles/KLIX_2018-06-11T18:16:07+00:00_e1.3_vr.json.gz.js",
+          "sha256": "3895e9238fe764917bb39acca653d2afeeed905263f2658b3c4514cadb59e3b2"
+        }
+      ]
+    },
+    {
+      "id": "tmsy_vr",
+      "name": {
+        "en": "TMSY TDWR radial velocity",
+        "zh": "TMSY 终端雷达径向速度"
+      },
+      "source": "NOAA NCEI TDWR Level III TV0 TMSY; archive URL and hashes in local catalog.js; https://www.ncei.noaa.gov/products/radar/terminal-doppler-weather-radar",
+      "license": "https://www.ncei.noaa.gov/products/radar/terminal-doppler-weather-radar — free digital access is not an independent FAA copyright grant.",
+      "processing": "0.3 degree sampled TV0 point cloud; |v|>40 m/s flagged suspect/saturated and hidden by default; dealiasing and per-scan Nyquist not independently verified.",
+      "crs": "WGS84 longitude/latitude degrees; radar display height in metres, geometric MSL proxy from radar elevation and beam geometry, not locally verified AGL. KMSY anemometer height unknown.",
+      "components": "Radial component m/s, positive AWAY from TMSY, negative TOWARD; not horizontal wind speed.",
+      "time": "UTC observation timestamps; one-minute playback slider. Source gaps remain missing, not calm; distinct product/time/elevation keys retained, duplicate keys collapsed to one tile (no averaging). Nearest TV0 scan to slider (can be later); equal-distance tie keeps first catalog entry; duplicate same-time TV0 not blended.",
+      "files": [
+        {
+          "path": "catalog.js",
+          "sha256": "e56d0a115b52fbd829bf4ceda53c42753edb0a1b5353228b22b1e59fb98e0f05"
+        },
+        {
+          "path": "tiles/TMSY_201806111652_TV0.json.gz.js",
+          "sha256": "f3d642c53a82cb89f472d7711010145fe040e555e7ce62069c5347c63acb037f"
+        },
+        {
+          "path": "tiles/TMSY_201806111653_TV0.json.gz.js",
+          "sha256": "319ded902330bf9ff6b7240cb8b3ae0d4922da39577b4082c9638b10659b76d6"
+        },
+        {
+          "path": "tiles/TMSY_201806111654_TV0.json.gz.js",
+          "sha256": "3411f427df86bdd93d6ddc01039e996a2c81e15b019f12de96e6c1c74f6bc9dd"
+        },
+        {
+          "path": "tiles/TMSY_201806111655_TV0.json.gz.js",
+          "sha256": "3610e0fdc9310eebf36769e97c1215c221f91348658a9ceaf6d7f59f8d6e553e"
+        },
+        {
+          "path": "tiles/TMSY_201806111656_TV0.json.gz.js",
+          "sha256": "b521bb097fa62f3c789750fbe9ce2affe907d36afca040b47adb7190553c0664"
+        },
+        {
+          "path": "tiles/TMSY_201806111657_TV0.json.gz.js",
+          "sha256": "7174f2ae865b0a69a42e9b2acb3e743b9a901e8a0f3da20bab54df43a8ad7d3a"
+        },
+        {
+          "path": "tiles/TMSY_201806111658_TV0.json.gz.js",
+          "sha256": "1f264c9a9b57e224e9384aeb98c2b289dc9510b958bf66fc376489dfeaf42c69"
+        },
+        {
+          "path": "tiles/TMSY_201806111659_TV0.json.gz.js",
+          "sha256": "1cd3aa3fd2599b0313f9bbc6ccfc76e2ef45ea969df2f4177c10ae1f8fb1348e"
+        },
+        {
+          "path": "tiles/TMSY_201806111700_TV0.json.gz.js",
+          "sha256": "cd537aed10e304896ecd46c5f56d1a37b1d64fa98346ac550b63b6574dddbbc9"
+        },
+        {
+          "path": "tiles/TMSY_201806111701_TV0.json.gz.js",
+          "sha256": "ade01816533f63ec397996c2fc94ae031fb04dda024ba164ce9af46446f18801"
+        },
+        {
+          "path": "tiles/TMSY_201806111702_TV0.json.gz.js",
+          "sha256": "894226da8d3aeb23a20b8bf5a3597eba33e142229dbb841c3dde5ba4b899144e"
+        },
+        {
+          "path": "tiles/TMSY_201806111703_TV0.json.gz.js",
+          "sha256": "4194241ab2c2fe7890c72520cc293d720cb5777a98ecaed2b88e1bb344c14de9"
+        },
+        {
+          "path": "tiles/TMSY_201806111704_TV0.json.gz.js",
+          "sha256": "112d9bda2ece5406f93ffe7ce44f53773646a6dab27d3198efd92dfb4e315254"
+        },
+        {
+          "path": "tiles/TMSY_201806111705_TV0.json.gz.js",
+          "sha256": "a4d293ccc55bb50328f8da4c84f9eb75f2718145b00335c406a629fc73d24e00"
+        },
+        {
+          "path": "tiles/TMSY_201806111706_TV0.json.gz.js",
+          "sha256": "626b35e665b4d69f17a935cf7d0a67b11f68278d4c2d4b4756cfa8f5eb9086e2"
+        },
+        {
+          "path": "tiles/TMSY_201806111707_TV0.json.gz.js",
+          "sha256": "f6157ca54fdb813c48bec92a20b8e35ebe043b16625d832318845fd691b63a1e"
+        },
+        {
+          "path": "tiles/TMSY_201806111708_TV0.json.gz.js",
+          "sha256": "4843618766fe18478dbd96d8af18200bbdb68db9c08cb8aa1666d6bbc923d00f"
+        },
+        {
+          "path": "tiles/TMSY_201806111709_TV0.json.gz.js",
+          "sha256": "928c8f2913738c0f37dfb2442507ff354d7748ddcd6153d277cef2b585e137f5"
+        },
+        {
+          "path": "tiles/TMSY_201806111710_TV0.json.gz.js",
+          "sha256": "97aab2767767ea9ec90a629c75bd582d9048b924258454aebe600c744d327446"
+        },
+        {
+          "path": "tiles/TMSY_201806111711_TV0.json.gz.js",
+          "sha256": "8a5d11df78359cd77220361ee6d1940dc947f3627a41c51fadd49d5bddb0e919"
+        },
+        {
+          "path": "tiles/TMSY_201806111712_TV0.json.gz.js",
+          "sha256": "f2c36ba2ac6ef7c6c9ea5598697c5e3b72df665c5964494841ba17db7236b821"
+        },
+        {
+          "path": "tiles/TMSY_201806111713_TV0.json.gz.js",
+          "sha256": "f72bd2182694ce2de1441928cdd7208204f0a59a2d1304d5a090cba6e896552f"
+        },
+        {
+          "path": "tiles/TMSY_201806111714_TV0.json.gz.js",
+          "sha256": "62e28a26f1940379920e3d001d405874133d2ea1dcc0c89222e899f553ca0010"
+        },
+        {
+          "path": "tiles/TMSY_201806111715_TV0.json.gz.js",
+          "sha256": "494d4d7f7d1be0483f5694d6fd0444cf27c977e1b9076d1b59da37224e8b5ab7"
+        },
+        {
+          "path": "tiles/TMSY_201806111716_TV0.json.gz.js",
+          "sha256": "6f0cdd893233de2d93180fdef1612559e3b4ec5bd5eb71397748764e36b21313"
+        },
+        {
+          "path": "tiles/TMSY_201806111717_TV0.json.gz.js",
+          "sha256": "0c7f2c0972e6b233ef39095f72605ca40eafc1aad59887d0be19a54309cf4b8d"
+        },
+        {
+          "path": "tiles/TMSY_201806111718_TV0.json.gz.js",
+          "sha256": "be837ec7f701fa19b78fa604cf3e8d8bdb1db33cfb4291f31552891e4fd52e92"
+        },
+        {
+          "path": "tiles/TMSY_201806111719_TV0.json.gz.js",
+          "sha256": "304f84832bc1dba3eaa68674c9881c82d00cc386f67a5ed470423a90abb689e2"
+        },
+        {
+          "path": "tiles/TMSY_201806111720_TV0.json.gz.js",
+          "sha256": "353c86cda20254fdcd0d9e23c8e8f48dbf303c9694caccf91df89da5da1c64e5"
+        },
+        {
+          "path": "tiles/TMSY_201806111721_TV0.json.gz.js",
+          "sha256": "613403bfe89851e48fb4742455aa7b7a58452d0a3dc9f61d0728b2f63530a349"
+        },
+        {
+          "path": "tiles/TMSY_201806111722_TV0.json.gz.js",
+          "sha256": "72f0e713b35b3942456d0e3ee6d6a34835bc0931973c241426bb5c4399965baf"
+        },
+        {
+          "path": "tiles/TMSY_201806111723_TV0.json.gz.js",
+          "sha256": "4ee5629ceaa76e63ae105abf978fb44a9367284251ff993db7dc9264d2f4d5c2"
+        },
+        {
+          "path": "tiles/TMSY_201806111724_TV0.json.gz.js",
+          "sha256": "dfa751976bdefd16b329d7666e22aa150447722577d94b96a5d892c85544b264"
+        },
+        {
+          "path": "tiles/TMSY_201806111725_TV0.json.gz.js",
+          "sha256": "5263ed46f837b96bd701f6c02aca8c8fe0794d65d135fec7854a1d6bfd0005ca"
+        },
+        {
+          "path": "tiles/TMSY_201806111726_TV0.json.gz.js",
+          "sha256": "6c4cc20c060097f4aa9f96d01cec79ddeeca254a677cc5473fa7ea64406f71a8"
+        },
+        {
+          "path": "tiles/TMSY_201806111727_TV0.json.gz.js",
+          "sha256": "a6b728fbfd858def902a059bc91ea530baa7701a7b9e0742279b67ae834aa728"
+        },
+        {
+          "path": "tiles/TMSY_201806111728_TV0.json.gz.js",
+          "sha256": "c850272d7f7dd241f3deadd28b910f035aed0b42a5f1167cef3bad771e2b45eb"
+        },
+        {
+          "path": "tiles/TMSY_201806111729_TV0.json.gz.js",
+          "sha256": "922e2659c2ed4956309795ff5a43434521ad4c88ddffd7f87ddeaa94822b4540"
+        },
+        {
+          "path": "tiles/TMSY_201806111730_TV0.json.gz.js",
+          "sha256": "9f0c316ac6d7d24727341a92e52117c1825238f8521ece4e247b495e07d65b00"
+        },
+        {
+          "path": "tiles/TMSY_201806111731_TV0.json.gz.js",
+          "sha256": "55c3e6535baa5482e3608859215f38ab567be5fbdf6f52263418438c02c08ecd"
+        },
+        {
+          "path": "tiles/TMSY_201806111732_TV0.json.gz.js",
+          "sha256": "3d0f986c5537dfd9a903c283a3963803d663357602ae98ecb7693e8a57ec65ed"
+        },
+        {
+          "path": "tiles/TMSY_201806111733_TV0.json.gz.js",
+          "sha256": "cdc3cf35e96dc999f468bead1edfc885a81c8e6aeaa7499ec30ce589c3fe7b67"
+        },
+        {
+          "path": "tiles/TMSY_201806111734_TV0.json.gz.js",
+          "sha256": "a9beec73511237a544c68d9f301e70f917c11b8d5fc32874236eccc8330133fe"
+        },
+        {
+          "path": "tiles/TMSY_201806111735_TV0.json.gz.js",
+          "sha256": "a03f49301ab9151210973427663fd3d92883b1439cfe06906258a7c74d7c7d0b"
+        },
+        {
+          "path": "tiles/TMSY_201806111736_TV0.json.gz.js",
+          "sha256": "4599c3ff7ff634349451dbd859d6af2be1dde05145c748116e29c2cf78d21964"
+        },
+        {
+          "path": "tiles/TMSY_201806111737_TV0.json.gz.js",
+          "sha256": "b279a86d7a3715b737c9f32a11eec074f294175996b31f6bbd29b1d20a77a64a"
+        },
+        {
+          "path": "tiles/TMSY_201806111738_TV0.json.gz.js",
+          "sha256": "4fe8a7240b76da23aee8e087cca9111eac625a344ea53fa1dfd6a97e0f7dfe40"
+        },
+        {
+          "path": "tiles/TMSY_201806111739_TV0.json.gz.js",
+          "sha256": "7def29a9d9b8b79f3c713b7c83673e97b98ffae8757437c563adb563de9b751c"
+        },
+        {
+          "path": "tiles/TMSY_201806111740_TV0.json.gz.js",
+          "sha256": "3e897a1baa26ffe28421e586e4efdd87b7183dd56abd2345cb6ae8367d45d677"
+        },
+        {
+          "path": "tiles/TMSY_201806111741_TV0.json.gz.js",
+          "sha256": "4ce7e98404a12e83b199a175101328e5a8db8c4fe28dd29d1703bb9fc03a0144"
+        },
+        {
+          "path": "tiles/TMSY_201806111742_TV0.json.gz.js",
+          "sha256": "c255712eb8e398d375f6ad116722c7d8277f90cc0b41b9926a44a4a984d8e484"
+        },
+        {
+          "path": "tiles/TMSY_201806111743_TV0.json.gz.js",
+          "sha256": "20520e8e7d6d04f4d552a643ef921caee356554488976b9fe8df16734fee878a"
+        },
+        {
+          "path": "tiles/TMSY_201806111744_TV0.json.gz.js",
+          "sha256": "e83df1492fda049be647ca037505e221330516ce359480659164f4a3304adb3d"
+        },
+        {
+          "path": "tiles/TMSY_201806111745_TV0.json.gz.js",
+          "sha256": "10ba71e13d1169ebf77897cd7f406384938aa8d6843e9da0fe6a3c360317cceb"
+        },
+        {
+          "path": "tiles/TMSY_201806111746_TV0.json.gz.js",
+          "sha256": "dad95bd7a169aabe3a3cf52a3b39f2460235463487f6a3b0f1a356b85f8e6cd8"
+        },
+        {
+          "path": "tiles/TMSY_201806111747_TV0.json.gz.js",
+          "sha256": "4d408ec35bd3654687bf0e1c40f09b47cff9bbb915792e6b9f332ef45beadd58"
+        },
+        {
+          "path": "tiles/TMSY_201806111748_TV0.json.gz.js",
+          "sha256": "7a67b12451c1c4d8cd3dcfd7613c8bc24c75503f6e5ff837ce7f6766d880287b"
+        },
+        {
+          "path": "tiles/TMSY_201806111749_TV0.json.gz.js",
+          "sha256": "4bedf7d2a39dd09f77b701ab3b6339208ffe4e46f88d348c0a6ad8dc2b746156"
+        },
+        {
+          "path": "tiles/TMSY_201806111750_TV0.json.gz.js",
+          "sha256": "b1cfbc3211f910b191d0889a7a2f4beed69a201c78ee39f7b035812ff3d36635"
+        },
+        {
+          "path": "tiles/TMSY_201806111751_TV0.json.gz.js",
+          "sha256": "0585c55895ed1a515f255500667494f0304074e16b50950a296f2a9266026307"
+        },
+        {
+          "path": "tiles/TMSY_201806111752_TV0.json.gz.js",
+          "sha256": "fc824e9506daba9d78b1258586b2238154e74fc4bba0a1bf548dc28803815b1b"
+        },
+        {
+          "path": "tiles/TMSY_201806111753_TV0.json.gz.js",
+          "sha256": "6af989fbabb6450f120888391c225ecf527432ea9565a100bcf5039d2ff482f8"
+        },
+        {
+          "path": "tiles/TMSY_201806111754_TV0.json.gz.js",
+          "sha256": "e3232eff4ed6036385b1bcfcaf3f133164ac6c0c7469e00d7d19121a634cd610"
+        },
+        {
+          "path": "tiles/TMSY_201806111755_TV0.json.gz.js",
+          "sha256": "752cdeb98bc4ef995b0eb7fd119912a9fc802582ec70d2c1a4312e877b2e0a75"
+        },
+        {
+          "path": "tiles/TMSY_201806111756_TV0.json.gz.js",
+          "sha256": "27e14c6e5bbf99ad3059365c29d973386341af808a2a790749d304ef05e80c38"
+        },
+        {
+          "path": "tiles/TMSY_201806111757_TV0.json.gz.js",
+          "sha256": "9e6e569d221d6dafa8c333d2c255e6d977c6bed7cea3085d30d53d57ee2efafb"
+        },
+        {
+          "path": "tiles/TMSY_201806111758_TV0.json.gz.js",
+          "sha256": "78cf48b1770bfb549907a874027573ddff3e68810203a19438f2592e82ea0f17"
+        },
+        {
+          "path": "tiles/TMSY_201806111759_TV0.json.gz.js",
+          "sha256": "0eaeb72f4e882be397cc2938adf0c961ce6a4a1796265ceb47a77889f43f7354"
+        },
+        {
+          "path": "tiles/TMSY_201806111800_TV0.json.gz.js",
+          "sha256": "a00c0556ffa95016caeefc0e3003c65633d9e34fff9ced2ff265d1df3f5a939b"
+        },
+        {
+          "path": "tiles/TMSY_201806111801_TV0.json.gz.js",
+          "sha256": "3fce5cbcf0fc6381dc4474f197ede49857df2414361dfacae603394cfc9c2aa1"
+        },
+        {
+          "path": "tiles/TMSY_201806111802_TV0.json.gz.js",
+          "sha256": "8abcf94c2a31c780ada7ea62d3a211a721ebea784c16661855cf2e57e56b4f79"
+        },
+        {
+          "path": "tiles/TMSY_201806111803_TV0.json.gz.js",
+          "sha256": "ae59be942b6c292453ff0afef6760aa4b0e8fa7edffe8476f72d5c4006142029"
+        },
+        {
+          "path": "tiles/TMSY_201806111804_TV0.json.gz.js",
+          "sha256": "29dc84c67bcee303f763dcdcf8643891ff90073e7b9b7c723fb90bec38872fe2"
+        },
+        {
+          "path": "tiles/TMSY_201806111805_TV0.json.gz.js",
+          "sha256": "3167880af8f1fafec5942f6cd4efb946f623da8207446aa613ba16778ce48859"
+        },
+        {
+          "path": "tiles/TMSY_201806111806_TV0.json.gz.js",
+          "sha256": "0894829adc995bca395e946b67149b5a35ca959777721d2898baed70819a6121"
+        },
+        {
+          "path": "tiles/TMSY_201806111807_TV0.json.gz.js",
+          "sha256": "602582a7e0b19bfc19c60e3ecb94247955e1c43dafe38d8798425f459e103555"
+        },
+        {
+          "path": "tiles/TMSY_201806111808_TV0.json.gz.js",
+          "sha256": "685cfd67ae391e73f332b31bb0ee0c2652e5298f51199572c6b639331efe0974"
+        },
+        {
+          "path": "tiles/TMSY_201806111809_TV0.json.gz.js",
+          "sha256": "97285eac3a9d83a7fececa4ba61f582e2da8c92d24a1040067b73c316a2f471a"
+        },
+        {
+          "path": "tiles/TMSY_201806111810_TV0.json.gz.js",
+          "sha256": "e722f6008b1be94d926fa77dbc83e5211fc1d67f901fd715b3c261712b70873a"
+        },
+        {
+          "path": "tiles/TMSY_201806111811_TV0.json.gz.js",
+          "sha256": "a35970b97b3298da33c3eb341382ff6ee0e8776650c710d499f3c9045e1f54ab"
+        },
+        {
+          "path": "tiles/TMSY_201806111812_TV0.json.gz.js",
+          "sha256": "7763b8a50982a9bd85ca4cee91b8c92c89caf1d5d56fdf36907821c00ced545a"
+        },
+        {
+          "path": "tiles/TMSY_201806111813_TV0.json.gz.js",
+          "sha256": "ce8686a1c31ef93c51200e697010278f100451dc1321866e4fcfdc7c99357ca9"
+        },
+        {
+          "path": "tiles/TMSY_201806111814_TV0.json.gz.js",
+          "sha256": "f732695846b5b74b26f30373283451186d92eff4986d08106b1e86e5aaf5a94b"
+        },
+        {
+          "path": "tiles/TMSY_201806111815_TV0.json.gz.js",
+          "sha256": "70ac7f30dcea4c270027d38d9969849ae72dbe1f4fe7f44c1f1df06198f18503"
+        },
+        {
+          "path": "tiles/TMSY_201806111816_TV0.json.gz.js",
+          "sha256": "223e03704079c43a0c6657780b54e175f503afba6ef6cd7ad8e4374e382ad205"
+        },
+        {
+          "path": "tiles/TMSY_201806111817_TV0.json.gz.js",
+          "sha256": "1a347693434407ef239ee45e151864760a6af77fb2b28e5820371df564961346"
+        },
+        {
+          "path": "tiles/TMSY_201806111818_TV0.json.gz.js",
+          "sha256": "842dfe2f1f5e67980a7fe08571779e5031a8d72cb7c9d6ca9db6ef6cb7805859"
+        },
+        {
+          "path": "tiles/TMSY_201806111819_TV0.json.gz.js",
+          "sha256": "71a95c67f9e94cf0206609fa3f76bb4974904739551031c9a0af738d385e0622"
+        },
+        {
+          "path": "tiles/TMSY_201806111820_TV0.json.gz.js",
+          "sha256": "1cc2133179462fb74c00d03c1c05a4abd2ace100f733ed55f2359f8bff11d0d1"
+        },
+        {
+          "path": "tiles/TMSY_201806111821_TV0.json.gz.js",
+          "sha256": "7d839ff976fac5d330a70bedcfb539cd3967463c8f092a8034fb1b97547f0cda"
+        },
+        {
+          "path": "tiles/TMSY_201806111822_TV0.json.gz.js",
+          "sha256": "c608b9b0d4cb0f261707afbe03df5f5ac264c0e8eb372a3891ce8d42620fbce9"
+        }
+      ]
+    },
+    {
+      "id": "natural_earth",
+      "name": {
+        "en": "Geographic reference",
+        "zh": "地理参考"
+      },
+      "source": "Natural Earth physical/political boundary vectors and local NaturalEarthII-style basemap; https://www.naturalearthdata.com/about/terms-of-use/",
+      "license": "https://www.naturalearthdata.com/about/terms-of-use/ — public domain.",
+      "processing": "Boundaries and coastline locally sampled and embedded in vector.js; basemap local static image.",
+      "crs": "WGS84 longitude/latitude degrees; radar display height in metres, geometric MSL proxy from radar elevation and beam geometry, not locally verified AGL. KMSY anemometer height unknown.",
+      "components": "WGS84 geographic coordinates; cartographic context only, no measured wind.",
+      "time": "UTC observation timestamps; one-minute playback slider. Source gaps remain missing, not calm; distinct product/time/elevation keys retained, duplicate keys collapsed to one tile (no averaging). Static; no scan alignment.",
+      "files": [
+        {
+          "path": "vector.js",
+          "sha256": "59e2f8e548e419f5757696d36cb6b18216ae0c7a102a3b1e5836e2612fa1e4d3"
+        },
+        {
+          "path": "map.js",
+          "sha256": "fd79c716b3bcbd4e722c2d122e44643cbe51f5865cec51b9154950afcc2e0705"
+        },
+        {
+          "path": "natural_earth_ii.jpg",
+          "sha256": "f12ee78811e2590f10c6b3da27895027360f5019fe9d59af112fb2a232c497a2"
+        }
+      ]
+    }
+  ]
+}
