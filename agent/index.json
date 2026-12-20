@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "notice": "AI-generated, not peer reviewed; exploratory results.",
+  "projects": [
+    {
+      "id": "b4e6d3fb",
+      "slug": "strata-qwen-local-inference",
+      "number": "L22.2",
+      "title": {
+        "zh": "L22.2 Strata + Qwen3.8-Flash-Next 本地推理（Colab A100）",
+        "en": "L22.2 Strata + Qwen3.8-Flash-Next local inference (Colab A100)"
+      },
+      "group": "lab",
+      "parent": "c0fa237e",
+      "depth": 1,
+      "status": {
+        "zh": "探索中",
+        "en": "Exploring"
+      },
+      "status_class": "run",
+      "done": false,
+      "start": "2026-10-13 00:15",
+      "end": null,
+      "updated": "2026-10-17 12:39",
+      "conclusion": {
+        "zh": "10-17 重启：测缓存缩短 Colab 冷启动、实测 G4（ideas，≤15 CU）；此前： 能做到：Colab A100 不降档跑通 32K，输出 35–59 tok/s，needle 3/3，约 5 CU；每个新会话约 40 min/4 CU 准备，暂无用例故搁置",
+        "en": "10-17 Restart: testing cache to shorten Colab cold start and benchmarking G4 (ideas, ≤15 CU); previously: proven feasible: Colab A100 runs 32K without downshifting at 35–59 tok/s output, needle 3/3, ~5 CU; each new session requires ~40 min / 4 CU setup, Shelved for lack of an active use case"
+      },
+      "files": {
+        "project": "projects/strata-qwen-local-inference/agent.json"
+      }
+    },
+    {
+      "id": "0ea24620",
+      "slug": "own-llm-use-cases",
+      "number": "L22.3",
+      "title": {
+        "zh": "L22.3 自建/本地模型对我们研究的用途",
+        "en": "L22.3 Uses of self-built / local models for our research"
+      },
+      "group": "lab",
+      "parent": "c0fa237e",
+      "depth": 1,
+      "status": {
+        "zh": "搁置",
+        "en": "Shelved"
+      },
+      "status_class": "pause",
+      "done": true,
+      "start": "2026-10-13 06:06",
+      "end": "2026-10-15 17:58",
+      "updated": "2026-10-15 17:58",
+      "conclusion": {
+        "zh": "不做自己的语言大模型（继续预训练/全量微调），LoRA 暂不做。评测 200 题摘要初筛：本地 Qwen3-32B 82.0%、Claude Sonnet 80.5%、Gemini 3.8 Flash 85.5%（置信区间重叠）；50 题 PDF 单值抽取：本地 92%、前沿 96%。建议成批筛选/抽取交 Gemini 3.8 Flash 批量通道或 Colab 本地 Qwen3-32B，Claude 只做复核；约 6.8 CU。物理场代理部分另留档搁置",
+        "en": "Do not build our own large language model (continued pre-training / full fine-tuning); LoRA not for now. Evaluation on 200 abstract-screening questions: local Qwen3-32B 82.0%, Claude Sonnet 80.5%, Gemini 3.8 Flash 85.5% (confidence intervals overlap); 50 single-value PDF extraction questions: local 92%, frontier 96%. Recommendation: send batch screening/extraction to the Gemini 3.8 Flash batch channel or local Qwen3-32B on Colab, with Claude used only for re-checking; about 6.8 CU. The physical-field surrogate part is archived separately and shelved"
+      },
+      "files": {
+        "project": "projects/own-llm-use-cases/agent.json",
+        "pdf": {
+          "zh": "projects/own-llm-use-cases/report.zh.pdf",
+          "en": "projects/own-llm-use-cases/report.en.pdf"
+        }
+      }
+    }
+  ]
+}
